@@ -359,7 +359,20 @@
     var el = document.getElementById(id);
     if (el && el.tagName === 'DETAILS') {
       el.open = true;
+      showFadeIns(el);
       el.scrollIntoView({ block: 'start' });
+    }
+  }
+  // A fade-in section sits 30px low until it has been seen, so a jump measured
+  // before then lands the record's heading under the menu bar. Show it first.
+  function showFadeIns(el) {
+    var sel = '.fade-in, .fade-in-left, .fade-in-right';
+    for (var a = el.closest(sel); a; a = a.parentElement && a.parentElement.closest(sel)) {
+      if (a.classList.contains('visible')) continue;
+      a.style.transition = 'none';
+      a.classList.add('visible');
+      void a.offsetHeight;
+      a.style.transition = '';
     }
   }
   window.addEventListener('hashchange', openFromHash);
@@ -368,4 +381,8 @@
   } else {
     openFromHash();
   }
+  // Fonts and images arrive after the first jump and move the page, which
+  // leaves the record's heading under the menu bar. Line it up once more.
+  if (document.readyState !== 'complete') window.addEventListener('load', openFromHash);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(openFromHash);
 })();
